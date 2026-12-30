@@ -16,7 +16,9 @@ const port=Number(process.env.PORT||3210);
 const base=new URL(process.env.PUBLIC_URL||process.env.RENDER_EXTERNAL_URL||'http://127.0.0.1:'+port);
 if(base.pathname!=='/'||(!['localhost','127.0.0.1'].includes(base.hostname)&&base.protocol!=='https:'))throw Error('PUBLIC_URL must be an HTTPS origin or localhost');
 const origin=base.origin, secure=base.protocol==='https:';
-const portalOrigin=process.env.PORTAL_URL||'https://larke-player-portal.onrender.com';
+const portalUrl=new URL(process.env.PORTAL_URL||'https://larke-player-portal.onrender.com');
+if(portalUrl.protocol!=='https:'&&!(portalUrl.protocol==='http:'&&['localhost','127.0.0.1'].includes(portalUrl.hostname)))throw Error('PORTAL_URL must use HTTPS');
+const portalOrigin=portalUrl.origin;
 const gh=!!(process.env.GITHUB_CLIENT_ID&&process.env.GITHUB_CLIENT_SECRET);
 const limits=new Map();
 function cookies(req){return Object.fromEntries((req.headers.cookie||'').split(';').map(x=>x.trim().split('=')).filter(x=>x.length===2))}
@@ -46,7 +48,7 @@ async function passwordHash(p){const salt=crypto.randomBytes(16).toString('hex')
 async function passwordOK(p,stored){if(!stored||typeof p!=='string'||p.length>256)return false;const [salt,key]=stored.split(':');return equal((await scrypt(p,salt,64)).toString('hex'),key)}
 function page(title,content,csrf,user){
  const mark='<svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 37 11 37 29 20 38 3 29 3 11Z" fill="#8064e8"/><path d="m3 11 17 9 17-9-17-9Z" fill="#c6b5ff"/><path d="M20 20v18l17-9V11Z" fill="#593bb4"/><path d="m11 13 9 5 9-5-9-5Z" fill="#eee7ff"/></svg>';
- return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Larke</title><link rel="stylesheet" href="/style.css">'+(user?'<script defer src="/social.js"></script>':'')+'</head><body><header class="site-header"><div class="header-inner"><a class="brand" href="/">'+mark+'<span>Larke</span></a><nav><a href="/" '+(title==='Главная'?'aria-current="page"':'')+'>Главная</a>'+(user?'<a href="/friends" '+(title==='Друзья'?'aria-current="page"':'')+'>Друзья</a>':'')+'<a href="'+escape(portalOrigin)+'">Портал</a><a class="nav-account" href="'+(user?'/me':'/login')+'">'+(user?escape(user.username):'Войти')+'</a></nav></div></header><main>'+content+'</main><footer><span>LarkeAccount</span><span>Независимый проект. Не связан с Mojang Studios или Microsoft.</span></footer></body></html>';
+ return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Larke</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1"><link rel="stylesheet" href="/style.css">'+(user?'<script defer src="/social.js"></script>':'')+'</head><body><header class="site-header"><div class="header-inner"><a class="brand" href="/">'+mark+'<span>Larke</span></a><nav><a href="/" '+(title==='Главная'?'aria-current="page"':'')+'>Главная</a>'+(user?'<a href="/friends" '+(title==='Друзья'?'aria-current="page"':'')+'>Друзья</a>':'')+'<a href="'+escape(portalOrigin)+'">Портал</a><a class="nav-account" href="'+(user?'/me':'/login')+'">'+(user?escape(user.username):'Войти')+'</a></nav></div></header><main>'+content+'</main><footer><span>LarkeAccount · <a href="https://t.me/LarkaLauncher" target="_blank" rel="noopener noreferrer">Telegram</a></span><span>Независимый проект. Не связан с Mojang Studios или Microsoft.</span></footer></body></html>';
 }
 function form(kind,csrf,next,error=''){
  const reg=kind==='register',title=reg?'Создать аккаунт':'Вход в аккаунт';
@@ -77,13 +79,13 @@ async function start(){
  }
  const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'self' http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; img-src 'self' data:; form-action 'self' "+portalOrigin+" http://127.0.0.1:*; frame-ancestors 'none'; base-uri 'none'");
   const send=(status,html)=>{res.writeHead(status,{'Content-Type':'text/html; charset=utf-8'});res.end(html)};
   const fail=(status,msg)=>send(status,page('Ошибка','<section class="auth"><h1>'+escape(msg)+'</h1><a href="/">На главную</a></section>'));
   try{
    const u=new URL(req.url,origin),p=u.pathname,c=cookies(req);
    if(p==='/health')return send(200,'LarkeAccount OK');
-   if(req.method==='GET'&&['/style.css','/social.js','/world.svg'].includes(p)){
+   if(req.method==='GET'&&['/style.css','/social.js','/world.svg','/favicon.svg'].includes(p)){
     const types={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
     res.writeHead(200,{'Content-Type':types[path.extname(p)]});return res.end(fs.readFileSync(path.join(__dirname,'public',p.slice(1))));
    }
@@ -107,11 +109,10 @@ async function start(){
     catch(e){return json(400,{error:e.message})}
    }
    if(p==='/download'&&req.method==='GET'){
-    const url=process.env.LAUNCHER_DOWNLOAD_URL||'https://github.com/geminiappa/LarkeLauncher-Releases/releases/latest/download/LarkeLauncher-Windows-x64.zip';
+    const url=process.env.LAUNCHER_DOWNLOAD_URL||'https://larke-player-portal.onrender.com/download';
     return redirect(res,url);
    }
    if(req.method==='POST'&&p==='/api/desktop/token'){
-     if(!throttle(req))return fail(429,'Слишком много попыток');
      const b=await body(req);if(!/^[a-f0-9]{64}$/.test(b.code||'')||!/^[A-Za-z0-9_-]{43,128}$/.test(b.verifier||''))return fail(400,'Некорректный код');
      const ticket=await db.takeTicket(hash(b.code));
      if(!ticket||ticket.kind!=='desktop'||!equal(ticket.cc,challenge(b.verifier)))return fail(401,'Код недействителен');

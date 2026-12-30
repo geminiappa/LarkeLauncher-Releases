@@ -97,6 +97,7 @@ ipcMain.handle('larke:call', async (e, name, o = {}) => {
     case 'larkeSignIn': return job(async () => {const a=await A.signIn(settings().accountUrl);announcePresence();return a});
     case 'larkeSignOut': return A.signOut();
     case 'accountSite': return A.site(settings().accountUrl);
+    case 'telegramSite': return shell.openExternal('https://t.me/LarkaLauncher');
     case 'portalSite': return shell.openExternal('https://larke-player-portal.onrender.com');
     case 'developerGitHub': return shell.openExternal('https://github.com/geminiappa');
     case 'settings': {

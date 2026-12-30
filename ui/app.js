@@ -68,6 +68,7 @@ async function action(a,d,el){
  case 'cancel-pack': closePopover();return api('cancelPack',{id});
  case 'account-site': return api('accountSite');
  case 'portal-site': return api('portalSite');
+ case 'telegram-site': return api('telegramSite');
  case 'larke-signin': state.larkeAccount=await api('larkeSignIn');render();refreshAvatar();refreshSocial();return toast(t('Успешно'));
  case 'larke-signout': state.larkeAccount=await api('larkeSignOut');state.social=null;refreshSocial();render();return;
  case 'developer-github': return api('developerGitHub');
