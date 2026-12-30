@@ -3,7 +3,7 @@ async function main(){
  const {downloadArtifact}=require('@electron/get'),Zip=require('adm-zip'),R=require('resedit');
  const version=require('electron/package.json').version;
  const archive=await downloadArtifact({version,artifactName:'electron',platform:'win32',arch:'x64'});
- const target=path.resolve('portable');if(fs.existsSync(target))throw Error('portable already exists');
+ const target=path.resolve('portable');fs.rmSync(target,{recursive:true,force:true});fs.rmSync(path.resolve('LarkeLauncher-Windows-x64.zip'),{force:true});
  new Zip(archive).extractAllTo(target,true);
  const exe=path.join(target,'LarkeLauncher.exe');fs.renameSync(path.join(target,'electron.exe'),exe);
  const pe=R.NtExecutable.from(fs.readFileSync(exe),{ignoreCert:true}),res=R.NtExecutableResource.from(pe);
