@@ -69,6 +69,23 @@ function modRows(i,mods){
  if(!mods.length)return empty('puzzle','Нет модов','Установите мод из Modrinth или добавьте .jar.',btn('add-mod','Добавить мод','plus','primary','data-id="'+i.id+'"'));
  return '<div class="stack">'+mods.map(m=>'<div class="mod-row">'+modIcon(m.icon)+'<div class="grow"><strong>'+esc(m.name)+'</strong><div class="small">'+esc(m.filename)+'</div></div><button class="switch '+(m.enabled?'on':'')+'" data-action="toggle-mod" data-id="'+i.id+'" data-file="'+esc(m.filename)+'" title="On / Off"></button>'+ib('remove-mod','trash','Удалить','data-id="'+i.id+'" data-file="'+esc(m.filename)+'"')+'</div>').join('')+'</div>';
 }
+function aboutSocials(){
+ const links=[['portal-site','globe','Портал игроков'],['developer-github','github','GitHub'],['telegram-site','telegram','Telegram']];
+ return '<div class="about-socials">'+links.map(([action,ic,title])=>'<button class="about-social" data-action="'+action+'" title="'+esc(t(title))+'" aria-label="'+esc(t(title))+'">'+icon(ic)+'</button>').join('')+'</div>';
+}
+function developerCard(){
+ return '<div class="about-developer"><img class="developer-picture" src="developer-avatar.png" alt=""><div><strong>ЯПИКС</strong><span>Client / GUI / Design / Backend</span></div><button class="about-social" data-action="developer-github" title="GitHub" aria-label="GitHub">'+icon('github')+'</button></div>';
+}
+function developerSections(){
+ return '<section class="about-section"><h3>'+label('По вопросам сотрудничества')+'</h3><div class="about-line">'+developerCard()+aboutSocials()+'</div></section>'+
+ '<section class="about-section"><h3>'+label('Разработчики')+'</h3><div class="about-line">'+developerCard()+'</div></section>';
+}
+function aboutPage(){
+ return '<div class="about-page"><div class="about-heading"><div><img src="site-mark.svg" alt=""><strong>LarkeLauncher</strong></div><span>'+label('Версия')+' <b>0.2.0</b></span></div>'+
+ developerSections()+'<div class="about-legal"><p>© LarkaProd, 2026. '+label('Все права защищены.')+'</p>'+
+ '<p>'+label('Программа защищена законодательством об авторском праве. Условия использования и распространения определяются правообладателем.')+'</p>'+
+ '<p>'+label('LarkeLauncher — независимый проект. Не связан с Mojang Studios или Microsoft.')+'</p></div></div>';
+}
 function settingsPage(){
  const s=state.settings, tab=state.settingsTab;
  let body='';
@@ -80,8 +97,8 @@ function settingsPage(){
  if(tab==='Внешний вид')body+='<div class="panel"><div class="row"><strong>'+label('Кнопки окна')+'</strong><select id="window-side"><option value="right" '+(s.windowSide!=='left'?'selected':'')+'>'+label('Справа')+'</option><option value="left" '+(s.windowSide==='left'?'selected':'')+'>'+label('Слева')+'</option></select></div></div>';
  if(tab==='Язык')body='<div class="panel"><div class="row"><strong>'+label('Язык')+'</strong><select id="language"><option value="ru" '+(s.language==='ru'?'selected':'')+'>Русский</option><option value="en" '+(s.language==='en'?'selected':'')+'>English</option></select></div></div>';
  if(tab==='Учётная запись')body='<div class="panel"><div class="row"><div><strong>LarkeAccount</strong><span class="small">'+esc(state.larkeAccount?.username||t('Локальный профиль'))+'</span></div><div class="actions">'+btn('account-site','Открыть сайт','globe')+(state.larkeAccount?.signedIn?btn('larke-signout','Выйти',null):btn('larke-signin','Войти через сайт','user','primary'))+'</div></div></div><form id="account-url-form" class="spaced"><label class="field-label">'+label('Адрес LarkeAccount')+'<input class="field" name="accountUrl" value="'+esc(s.accountUrl||'http://127.0.0.1:3210')+'" required></label><div class="modal-foot"><button class="primary" type="submit">'+label('Сохранить')+'</button></div></form>' ;
- if(tab==='Разработчики')body='<div class="panel"><div class="row"><span class="avatar developer-avatar">Я</span><div style="flex:1"><strong>ЯПИКС</strong><span class="small">geminiappa · LarkeLauncher</span></div>'+btn('developer-github','GitHub','arrow')+'</div></div>';
- if(tab==='О лаунчере')body='<div class="panel"><div class="detail-banner">'+mark+'<div><h1>LarkeLauncher</h1><div class="small">Version 0.2.0</div></div></div><p class="subtle">Minecraft Java launcher · Modrinth</p><p class="small">'+label('LarkeLauncher — независимый проект. Не связан с Mojang Studios или Microsoft.')+'</p>'+btn('telegram-site','Telegram','telegram')+'</div>';
+ if(tab==='Разработчики')body=developerSections();
+ if(tab==='О лаунчере')body=aboutPage();
  return '<div class="page"><div class="page-head"><h1>'+label('Настройки')+'</h1></div><div class="tabs">'+['Основное','Внешний вид','Язык','Учётная запись','Разработчики','О лаунчере'].map(n=>'<button class="tab '+(tab===n?'active':'')+'" data-action="settings-tab" data-value="'+esc(n)+'">'+label(n)+'</button>').join('')+'</div>'+body+'</div>';
 }
 function localList(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}

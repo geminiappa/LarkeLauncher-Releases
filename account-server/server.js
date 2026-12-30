@@ -48,7 +48,7 @@ async function passwordHash(p){const salt=crypto.randomBytes(16).toString('hex')
 async function passwordOK(p,stored){if(!stored||typeof p!=='string'||p.length>256)return false;const [salt,key]=stored.split(':');return equal((await scrypt(p,salt,64)).toString('hex'),key)}
 function page(title,content,csrf,user){
  const mark='<svg class="brand-symbol" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 2 37 11 37 29 20 38 3 29 3 11Z" fill="#8064e8"/><path d="m3 11 17 9 17-9-17-9Z" fill="#c6b5ff"/><path d="M20 20v18l17-9V11Z" fill="#593bb4"/><path d="m11 13 9 5 9-5-9-5Z" fill="#eee7ff"/></svg>';
- return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Larke</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1"><link rel="stylesheet" href="/style.css">'+(user?'<script defer src="/social.js"></script>':'')+'</head><body><header class="site-header"><div class="header-inner"><a class="brand" href="/">'+mark+'<span>Larke</span></a><nav><a href="/" '+(title==='Главная'?'aria-current="page"':'')+'>Главная</a>'+(user?'<a href="/friends" '+(title==='Друзья'?'aria-current="page"':'')+'>Друзья</a>':'')+'<a href="'+escape(portalOrigin)+'">Портал</a><a class="nav-account" href="'+(user?'/me':'/login')+'">'+(user?escape(user.username):'Войти')+'</a></nav></div></header><main>'+content+'</main><footer><span>LarkeAccount · <a href="https://t.me/LarkaLauncher" target="_blank" rel="noopener noreferrer">Telegram</a></span><span>Независимый проект. Не связан с Mojang Studios или Microsoft.</span></footer></body></html>';
+ return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Larke</title><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=1"><link rel="stylesheet" href="/style.css">'+(user?'<script defer src="/social.js"></script>':'')+'</head><body><header class="site-header"><div class="header-inner"><a class="brand" href="/">'+mark+'<span>Larke</span></a><nav><a href="/" '+(title==='Главная'?'aria-current="page"':'')+'>Главная</a>'+(user?'<a href="/friends" '+(title==='Друзья'?'aria-current="page"':'')+'>Друзья</a>':'')+'<a href="/developers">Разработчики</a><a href="'+escape(portalOrigin)+'">Портал</a><a class="nav-account" href="'+(user?'/me':'/login')+'">'+(user?escape(user.username):'Войти')+'</a></nav></div></header><main>'+content+'</main><footer><span>LarkeAccount · <a href="https://t.me/LarkaLauncher" target="_blank" rel="noopener noreferrer">Telegram</a></span><span>Независимый проект. Не связан с Mojang Studios или Microsoft.</span></footer></body></html>';
 }
 function form(kind,csrf,next,error=''){
  const reg=kind==='register',title=reg?'Создать аккаунт':'Вход в аккаунт';
@@ -85,8 +85,8 @@ async function start(){
   try{
    const u=new URL(req.url,origin),p=u.pathname,c=cookies(req);
    if(p==='/health')return send(200,'LarkeAccount OK');
-   if(req.method==='GET'&&['/style.css','/social.js','/world.svg','/favicon.svg'].includes(p)){
-    const types={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml'};
+   if(req.method==='GET'&&['/style.css','/social.js','/world.svg','/favicon.svg','/developer-avatar.png'].includes(p)){
+    const types={'.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png'};
     res.writeHead(200,{'Content-Type':types[path.extname(p)]});return res.end(fs.readFileSync(path.join(__dirname,'public',p.slice(1))));
    }
    let csrf=c.larke_csrf;if(!/^[a-f0-9]{64}$/.test(csrf||'')){csrf=token();cookie(res,'larke_csrf',csrf,86400)}
@@ -182,7 +182,11 @@ async function start(){
      const destination=u.searchParams.get('redirect_uri')===portalOrigin+'/callback'?'портал Larke':'LarkeLauncher';
      return send(200,page('Подключение','<section class="auth"><div class="eyebrow">ПОДКЛЮЧЕНИЕ</div><h1>Вход в '+destination+'</h1><p>Подключить профиль '+escape(user.username)+' к '+destination+'?</p><form method="post" action="/authorize"><input type="hidden" name="csrf" value="'+csrf+'"><input type="hidden" name="params" value="'+escape(u.searchParams.toString())+'"><button>Разрешить вход</button></form></section>',csrf,user));
    }
-   if(p==='/developers')return send(200,page('Разработчики','<section class="auth"><div class="eyebrow">КОМАНДА</div><h1>Разработчики</h1><div class="dev"><span class="mark">L</span><div><strong>'+escape(process.env.DEVELOPER_NAME||'ЯПИКС')+'</strong><p>Разработка LarkeLauncher</p></div></div><a class="secondary" href="https://github.com/'+escape(/^[a-zA-Z0-9-]+$/.test(process.env.DEVELOPER_GITHUB||'')?process.env.DEVELOPER_GITHUB:'geminiappa')+'" rel="noreferrer">Профиль GitHub</a></section>',csrf,user));
+   if(p==='/developers'){
+     const name=escape(process.env.DEVELOPER_NAME||'ЯПИКС'),github=/^[a-zA-Z0-9-]+$/.test(process.env.DEVELOPER_GITHUB||'')?process.env.DEVELOPER_GITHUB:'geminiappa';
+     const links='<div class="developer-links"><a href="'+escape(portalOrigin)+'">Портал</a><a href="https://github.com/'+github+'" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://t.me/LarkaLauncher" target="_blank" rel="noopener noreferrer">Telegram</a></div>';
+     return send(200,page('Разработчики','<section class="about-site"><div class="about-site-head"><img src="/favicon.svg" alt=""><h1>LarkeLauncher</h1></div><h2>По вопросам сотрудничества</h2><div class="developer-tile"><img src="/developer-avatar.png" alt=""><div><strong>'+name+'</strong><p>Cooperation / Design / Managing</p></div></div>'+links+'<h2>Разработчики</h2><div class="developer-tile"><img src="/developer-avatar.png" alt=""><div><strong>'+name+'</strong><p>Client / GUI / Design / Backend</p></div></div><div class="about-site-legal"><p>© LarkaProd, 2026. Все права защищены.</p><p>Программа защищена законодательством об авторском праве. Условия использования и распространения определяются правообладателем.</p><p>Не является официальным продуктом Minecraft. Не одобрено и не связано с Mojang Studios или Microsoft.</p></div></section>',csrf,user));
+   }
    if(p==='/github'&&gh){
      return githubStart(res,u.searchParams.get('next'));
    }

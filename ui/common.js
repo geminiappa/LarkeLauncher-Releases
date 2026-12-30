@@ -1,6 +1,7 @@
 const paths = {
   grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>',
   library:'<path d="M4 5h4v15H4zM10 4l4-1 4 16-4 1zM20 6v14"/>',
+  github:'<path d="M9 19c-4 1-4-2-6-2m12 5v-4a4 4 0 0 0-1-3c3 0 6-2 6-6a5 5 0 0 0-1-4c0-1 0-2-1-3-2 0-3 1-4 2a13 13 0 0 0-6 0C7 3 6 3 4 3c-1 2-1 3 0 4a5 5 0 0 0-1 4c0 3 2 5 5 5-1 1-1 2-1 3v3"/>',
   telegram:'<path d="m22 3-4 18-6-5-3 3v-6L21 5 7 15l-5-2z"/>',
   globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 5-6 13 0 18 6-5 6-13 0-18"/>',
   users:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2zM16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5"/>',
@@ -33,6 +34,7 @@ function icon(n){return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"
 const mark='<svg class="brand-mark" viewBox="0 0 42 46" aria-hidden="true"><path fill="#c19aff" d="M21 1 40 11 21 22 2 11z"/><path fill="#9154ef" d="M2 11 21 22v23L2 34z"/><path fill="#5937a5" d="M40 11 21 22v23l19-11z"/><path fill="#e1cbff" d="m21 6 11 6-11 6-11-6z"/><path fill="#b67eff" d="m6 17 10 6v5L6 22z"/></svg>';
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const en={
+ 'По вопросам сотрудничества':'Cooperation','Разработчики':'Developers','Версия':'Version','Все права защищены.':'All rights reserved.','Программа защищена законодательством об авторском праве. Условия использования и распространения определяются правообладателем.':'This software is protected by copyright law. Its use and distribution are subject to the rights holder’s terms.',
  'Кнопки окна':'Window buttons','Справа':'Right','Слева':'Left','Разработчики':'Developers','Открыть сайт':'Open website','Войти через сайт':'Sign in via website','Адрес LarkeAccount':'LarkeAccount URL','Поиск версии...':'Search versions...','Отменить скачивание':'Cancel download','Загрузка отменена':'Download cancelled',
  'Дополнения':'Add-ons','Действия':'Actions','Каталог недоступен':'Catalog unavailable','Проверьте подключение к интернету.':'Check your internet connection.','Попробуйте изменить запрос.':'Try a different search.','Удалить?':'Delete?',
  'Портал игроков':'Player portal','LarkeLauncher — независимый проект. Не связан с Mojang Studios или Microsoft.':'LarkeLauncher is independent and is not affiliated with Mojang Studios or Microsoft.','Каталог сборок':'Modpack catalog','Каталог':'Catalog','Библиотека':'Library','Сетевая игра':'Multiplayer','Друзья':'Friends','Настройки':'Settings',
