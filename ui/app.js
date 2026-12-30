@@ -69,6 +69,7 @@ async function action(a,d,el){
  case 'account-site': return api('accountSite');
  case 'portal-site': return api('portalSite');
  case 'telegram-site': return api('telegramSite');
+ case 'discord-pack': return api('discordPack');
  case 'larke-signin': state.larkeAccount=await api('larkeSignIn');render();refreshAvatar();refreshSocial();return toast(t('Успешно'));
  case 'larke-signout': state.larkeAccount=await api('larkeSignOut');state.social=null;refreshSocial();render();return;
  case 'developer-github': return api('developerGitHub');
@@ -139,6 +140,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target, data=Object.fromEntries(new FormData(f));
  run(async()=>{
   if(f.id==='create-form'){const i=await api('create',data);await refreshInstances();closeModal();await changePage('library');toast(t('Сборка создана'));return i}
+  if(f.id==='discord-form')return saveSettings({discordAppId:data.discordAppId,discordEnabled:f.elements.discordEnabled.checked});
   if(f.id==='account-url-form')return saveSettings(data);
   if(f.id==='friend-form'){await api('friendAction',{kind:'request',name:data.name});closeModal();await refreshSocial();render();return}
   if(f.id==='settings-form')return saveSettings({...data,autoMemory:f.elements.autoMemory.checked,autoOptimize:f.elements.autoOptimize.checked,
@@ -152,6 +154,7 @@ document.addEventListener('submit',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const v=document.querySelector('#version-list');if(v&&!v.hidden){toggleVersions();e.stopImmediatePropagation()}else{closePopover();closeModal()}}});
 window.larke.onEvent(ev=>{
+ if(ev.kind==='discordStatus'){state.discordStatus=ev.status;const el=document.querySelector('#discord-status');if(el)el.textContent=t(discordStatusLabel(ev.status))}
  if(ev.kind==='packTask'){
   state.packTasks||={};const old=state.packTasks[ev.id];state.packTasks[ev.id]=ev;
   if(state.page==='library'){if(!old){render()}else{const card=document.querySelector('[data-task-card="'+ev.id+'"]');if(card){card.querySelector('.task-message').textContent=ev.message;card.querySelector('.task-percent').textContent=ev.percent+'%';card.querySelector('.task-progress i').style.width=Math.max(1,ev.percent)+'%'}}}

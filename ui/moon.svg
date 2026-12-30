@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+<defs>
+ <radialGradient id="halo"><stop offset=".48" stop-color="#b89cff" stop-opacity=".38"/><stop offset="1" stop-color="#9f79ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="body" cx=".32" cy=".25" r=".8"><stop stop-color="#f0dcff"/><stop offset=".52" stop-color="#c5a5ff"/><stop offset="1" stop-color="#795be3"/></radialGradient>
+ <clipPath id="disc"><circle cx="80" cy="80" r="45"/></clipPath>
+</defs>
+<circle cx="80" cy="80" r="80" fill="url(#halo)"/>
+<circle cx="80" cy="80" r="45" fill="url(#body)"/>
+<g clip-path="url(#disc)" fill="#8063d3" opacity=".29">
+ <path d="m47 63 13-7 11 4 2 9-10 6-15-3zm43-17 13 3 6 8-7 5-12-4zm-7 40 12-9 13 3 5 10-10 9-16-3zM43 94l13-8 12 4 3 11-11 7-14-4zm28 19 10-6 12 3 5 11-18 4z"/>
+ <circle cx="73" cy="58" r="4"/><circle cx="102" cy="71" r="3"/><circle cx="65" cy="83" r="3"/>
+</g>
+<circle cx="80" cy="80" r="44.5" fill="none" stroke="#e9d8ff" stroke-opacity=".5"/>
+</svg>

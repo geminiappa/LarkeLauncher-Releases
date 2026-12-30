@@ -5,12 +5,15 @@ const S = require('./service');
 const M = require('./minecraft');
 const A = require('./larke-account');
 const {memoryPlan}=require('./optimization');
+const {DiscordPresence,validId,activityFor}=require('./discord-presence');
 const tasks = new Map();
 app.setName('LarkeLauncher');
 app.setPath('userData', S.ensure(path.join(S.ROOT,'electron')));
-let win, busy = false, running = false;
+let win, busy = false, running = false, discordStatus='disconnected';
+const started=Date.now();
+const discord=new DiscordPresence({onStatus:status=>{discordStatus=status;event({kind:'discordStatus',status})}});
 const settingsFile = path.join(S.ROOT, 'settings.json');
-const defaults = { autoMemory:true, autoOptimize:true, memory:4096, width:1280, height:720, javaPath:'', accent:'#a855f7', theme:'dark', language:'ru', windowSide:'right', accountUrl:A.DEFAULT };
+const defaults = { discordEnabled:true, discordAppId:'1587926353854988553', autoMemory:true, autoOptimize:true, memory:4096, width:1280, height:720, javaPath:'', accent:'#a855f7', theme:'dark', language:'ru', windowSide:'right', accountUrl:A.DEFAULT };
 function settings() { return {...defaults, ...S.read(settingsFile,{})}; }
 function settingsView(s=settings()){
   const count=Math.max(0,...S.list().map(i=>(i.mods||[]).filter(m=>m.enabled!==false).length));
@@ -36,13 +39,13 @@ function createWindow() {
   win.loadFile(path.join(__dirname,'ui','index.html'));
 }
 function announcePresence(){if(A.account(settings().accountUrl).signedIn)A.communityCall('/api/presence','POST').catch(()=>{})}
-app.whenReady().then(()=>{createWindow();announcePresence();const timer=setInterval(announcePresence,45000);timer.unref()});
+app.whenReady().then(()=>{createWindow();const cfg=settings();discord.setActivity(activityFor(null,started));discord.configure(cfg.discordEnabled?cfg.discordAppId:'');announcePresence();const timer=setInterval(announcePresence,45000);timer.unref()});
 app.on('window-all-closed', () => app.quit());
-app.on('before-quit',()=>A.stop());
+app.on('before-quit',()=>{discord.stop();A.stop()});
 ipcMain.handle('larke:call', async (e, name, o = {}) => {
   if (e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame) throw Error('Forbidden');
   switch (name) {
-    case 'bootstrap': return {instances:S.list(), settings:settingsView(), account:{}, larkeAccount:A.account(settings().accountUrl), running};
+    case 'bootstrap': return {instances:S.list(), settings:settingsView(), account:{}, larkeAccount:A.account(settings().accountUrl), running, discordStatus};
     case 'minimize': win.minimize(); return;
     case 'maximize': win.isMaximized() ? win.unmaximize() : win.maximize(); return;
     case 'close': win.close(); return;
@@ -97,11 +100,14 @@ ipcMain.handle('larke:call', async (e, name, o = {}) => {
     case 'larkeSignIn': return job(async () => {const a=await A.signIn(settings().accountUrl);announcePresence();return a});
     case 'larkeSignOut': return A.signOut();
     case 'accountSite': return A.site(settings().accountUrl);
+    case 'discordPack': return shell.openExternal('https://larke-player-portal.onrender.com/discord-pack');
     case 'telegramSite': return shell.openExternal('https://t.me/LarkaLauncher');
     case 'portalSite': return shell.openExternal('https://larke-player-portal.onrender.com');
     case 'developerGitHub': return shell.openExternal('https://github.com/geminiappa');
     case 'settings': {
       const s = settings();
+      if (typeof o.discordEnabled==='boolean') s.discordEnabled=o.discordEnabled;
+      if (typeof o.discordAppId==='string'){const id=o.discordAppId.trim();if(id&&!validId(id))throw Error('Некорректный Discord Application ID');s.discordAppId=id;}
       if (typeof o.autoMemory==='boolean') s.autoMemory=o.autoMemory;
       if (typeof o.autoOptimize==='boolean') s.autoOptimize=o.autoOptimize;
       if (Number.isFinite(+o.memory)) s.memory = Math.min(65536,Math.max(1024,Math.round(+o.memory)));
@@ -113,7 +119,7 @@ ipcMain.handle('larke:call', async (e, name, o = {}) => {
       if (['dark','light'].includes(o.theme)) s.theme = o.theme;
       if (['ru','en'].includes(o.language)) s.language = o.language;
       if (['left','right'].includes(o.windowSide)) s.windowSide = o.windowSide;
-      S.write(settingsFile,s); return settingsView(s);
+      S.write(settingsFile,s);discord.configure(s.discordEnabled?s.discordAppId:''); return settingsView(s);
     }
     case 'chooseJava': { const d = await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Java',extensions:['exe']}]}); return d.canceled ? '' : d.filePaths[0]; }
     case 'play': return job(async () => {
@@ -132,9 +138,9 @@ ipcMain.handle('larke:call', async (e, name, o = {}) => {
       const game=await A.startGame(S.get(o.id).name);
       try {
         const p=await M.launchGame(o.id,settings(),prepared,injector,game,game.url,ev=>{
-          if(ev.kind==='gameClosed'){running=false;A.endGame();event(ev)}
+          if(ev.kind==='gameClosed'){running=false;discord.setActivity(activityFor(null,started));A.endGame();event(ev)}
         },o.server);
-        running=true;return p;
+        running=true;discord.setActivity(activityFor(S.get(o.id).name,Date.now()));return p;
       }catch(e){await A.endGame();throw e}
       }finally{event({kind:'buildTaskEnd',id:o.id})}
     },true);

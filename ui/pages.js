@@ -17,7 +17,7 @@ function sidebar(){
  document.querySelector('#crumb').textContent='';
 }
 function catalog(){
- return '<div class="page"><section class="hero"><img class="hero-art" src="landscape.svg" alt=""><div class="hero-content"><h1>'+label('Каталог сборок')+'</h1>'+btn('create','Создать сборку','plus','primary')+'</div></section>'+
+ return '<div class="page"><section class="hero"><div class="launcher-scene" aria-hidden="true"><img class="launcher-landscape" src="forest-night.webp" alt=""><img class="launcher-moon" src="moon.svg" alt=""></div><div class="hero-content"><h1>'+label('Каталог сборок')+'</h1>'+btn('create','Создать сборку','plus','primary')+'</div></section>'+
  '<div class="section-head"><h2 class="section-title">'+label('Сборки сообщества')+'</h2><span class="badge">Modrinth</span></div>'+
  '<div class="toolbar">'+searchBox('catalog-search','Поиск сборок...',state.query)+'<select id="sort"><option value="relevance" '+(state.sort==='relevance'?'selected':'')+'>'+label('По релевантности')+'</option><option value="downloads" '+(state.sort==='downloads'?'selected':'')+'>'+label('Популярные')+'</option><option value="updated" '+(state.sort==='updated'?'selected':'')+'>'+label('Недавно обновлены')+'</option></select></div>'+
  '<div class="chips">'+[['','Все'],['adventure','Приключения'],['optimization','Оптимизация'],['technology','Технологии'],['magic','Магия'],['quests','Квесты']].map(([v,n])=>'<button class="chip '+(state.category===v?'active':'')+'" data-action="category" data-value="'+v+'">'+label(n)+'</button>').join('')+'</div><div id="catalog-results" class="loading"><span class="spin"></span>'+label('Загрузка...')+'</div></div>';
@@ -86,6 +86,7 @@ function aboutPage(){
  '<p>'+label('Программа защищена законодательством об авторском праве. Условия использования и распространения определяются правообладателем.')+'</p>'+
  '<p>'+label('LarkeLauncher — независимый проект. Не связан с Mojang Studios или Microsoft.')+'</p></div></div>';
 }
+function discordStatusLabel(status){return ({connected:'Discord подключён',connecting:'Подключение к Discord',disconnected:'Discord не найден',disabled:'Активность выключена',error:'Ошибка Discord'})[status]||'Discord не найден'}
 function settingsPage(){
  const s=state.settings, tab=state.settingsTab;
  let body='';
@@ -97,9 +98,10 @@ function settingsPage(){
  if(tab==='Внешний вид')body+='<div class="panel"><div class="row"><strong>'+label('Кнопки окна')+'</strong><select id="window-side"><option value="right" '+(s.windowSide!=='left'?'selected':'')+'>'+label('Справа')+'</option><option value="left" '+(s.windowSide==='left'?'selected':'')+'>'+label('Слева')+'</option></select></div></div>';
  if(tab==='Язык')body='<div class="panel"><div class="row"><strong>'+label('Язык')+'</strong><select id="language"><option value="ru" '+(s.language==='ru'?'selected':'')+'>Русский</option><option value="en" '+(s.language==='en'?'selected':'')+'>English</option></select></div></div>';
  if(tab==='Учётная запись')body='<div class="panel"><div class="row"><div><strong>LarkeAccount</strong><span class="small">'+esc(state.larkeAccount?.username||t('Локальный профиль'))+'</span></div><div class="actions">'+btn('account-site','Открыть сайт','globe')+(state.larkeAccount?.signedIn?btn('larke-signout','Выйти',null):btn('larke-signin','Войти через сайт','user','primary'))+'</div></div></div><form id="account-url-form" class="spaced"><label class="field-label">'+label('Адрес LarkeAccount')+'<input class="field" name="accountUrl" value="'+esc(s.accountUrl||'http://127.0.0.1:3210')+'" required></label><div class="modal-foot"><button class="primary" type="submit">'+label('Сохранить')+'</button></div></form>' ;
+ if(tab==='Discord')body='<form id="discord-form" class="panel"><div class="discord-preview"><img src="discord/banner.png" alt=""><div><strong>Discord Rich Presence</strong><span class="small">'+label('Активность лаунчера и текущей сборки')+'</span></div></div><div class="form-grid"><label class="field-label full"><span class="check-line"><input type="checkbox" name="discordEnabled" '+(s.discordEnabled?'checked':'')+'> '+label('Показывать активность в Discord')+'</span></label><label class="field-label full">Discord Application ID<input class="field" name="discordAppId" value="'+esc(s.discordAppId||'')+'" pattern="[0-9]{17,20}" inputmode="numeric"></label><div class="small" id="discord-status">'+label(discordStatusLabel(state.discordStatus))+'</div></div><div class="modal-foot">'+btn('discord-pack','Скачать пакет Discord','download')+'<button class="primary" type="submit">'+label('Сохранить')+'</button></div></form>';
  if(tab==='Разработчики')body=developerSections();
  if(tab==='О лаунчере')body=aboutPage();
- return '<div class="page"><div class="page-head"><h1>'+label('Настройки')+'</h1></div><div class="tabs">'+['Основное','Внешний вид','Язык','Учётная запись','Разработчики','О лаунчере'].map(n=>'<button class="tab '+(tab===n?'active':'')+'" data-action="settings-tab" data-value="'+esc(n)+'">'+label(n)+'</button>').join('')+'</div>'+body+'</div>';
+ return '<div class="page"><div class="page-head"><h1>'+label('Настройки')+'</h1></div><div class="tabs">'+['Основное','Внешний вид','Язык','Учётная запись','Discord','Разработчики','О лаунчере'].map(n=>'<button class="tab '+(tab===n?'active':'')+'" data-action="settings-tab" data-value="'+esc(n)+'">'+label(n)+'</button>').join('')+'</div>'+body+'</div>';
 }
 function localList(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
 function friendsView(){
