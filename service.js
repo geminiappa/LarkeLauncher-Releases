@@ -1,3 +1,4 @@
+const {requestFetch}=require('./network');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -19,7 +20,7 @@ function safe(root, rel) {
   return p;
 }
 async function request(url, opts = {}) {
-  const r = await fetch(url, { ...opts, headers: { ...headers, ...opts.headers }, signal: opts.signal || AbortSignal.timeout(90000) });
+  const r = await requestFetch(url, { ...opts, headers: { ...headers, ...opts.headers }, signal: opts.signal || AbortSignal.timeout(90000) });
   if (!r.ok) throw Error('HTTP ' + r.status + ' · ' + new URL(url).hostname);
   return r;
 }

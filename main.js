@@ -42,7 +42,7 @@ function announcePresence(){if(A.account(settings().accountUrl).signedIn)A.commu
 app.whenReady().then(()=>{createWindow();const cfg=settings();discord.setActivity(activityFor(null,started));discord.configure(cfg.discordEnabled?cfg.discordAppId:'');announcePresence();const timer=setInterval(announcePresence,45000);timer.unref()});
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit',()=>{discord.stop();A.stop()});
-ipcMain.handle('larke:call', async (e, name, o = {}) => {
+async function handleLarkeCall(e, name, o = {}) {
   if (e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame) throw Error('Forbidden');
   switch (name) {
     case 'bootstrap': return {instances:S.list(), settings:settingsView(), account:{}, larkeAccount:A.account(settings().accountUrl), running, discordStatus};
@@ -147,4 +147,10 @@ ipcMain.handle('larke:call', async (e, name, o = {}) => {
     case 'prepare': return job(async () => { await M.prepare(o.id,settings(),report); return true; });
     default: throw Error('Неизвестная операция');
   }
+}
+ipcMain.handle('larke:call',async (...args)=>{
+ try{return await handleLarkeCall(...args)}catch(error){
+  if(/fetch failed/i.test(error?.message||''))throw Error('Не удалось подключиться к серверу. Проверьте интернет, прокси или VPN и повторите попытку.');
+  throw error;
+ }
 });

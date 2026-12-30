@@ -1,6 +1,6 @@
 let modPickerId=null, pickerSeq=0;
 function refreshInstances(){return api('list').then(v=>state.instances=v)}
-async function run(fn){try{return await fn()}catch(e){toast(e.message.replace(/^Error invoking remote method '[^']+': Error: /,''),true);return null}}
+async function run(fn){try{return await fn()}catch(e){toast(e.message.replace(/^Error invoking remote method '[^']+': (?:Error|TypeError): /,''),true);return null}}
 async function changePage(page){state.page=page;closeModal();render();document.querySelector('#main').scrollTop=0;}
 let versionOptions=[],versionValue='';
 function createModal(){

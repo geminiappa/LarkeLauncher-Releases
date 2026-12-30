@@ -16,7 +16,7 @@ async function main(){
   vi.outputToResourceEntries(res.entries)}
  res.outputResource(pe);fs.writeFileSync(exe,Buffer.from(pe.generate()));
  const app=path.join(target,'resources','app');fs.mkdirSync(app,{recursive:true});
- for(const f of ['main.js','preload.js','service.js','minecraft.js','curl-agent.js','assets.js','bulk.js','runtime.js','optimization.js','mod-metadata.js','larke-account.js','discord-presence.js','package.json','package-lock.json','ui'])fs.cpSync(f,path.join(app,f),{recursive:true});
+ for(const f of ['main.js','preload.js','service.js','network.js','minecraft.js','curl-agent.js','assets.js','bulk.js','runtime.js','optimization.js','mod-metadata.js','larke-account.js','discord-presence.js','package.json','package-lock.json','ui'])fs.cpSync(f,path.join(app,f),{recursive:true});
  function install(dir){const r=spawnSync('npm',['ci','--omit=dev','--no-audit','--no-fund'],{cwd:dir,stdio:'inherit'});if(r.status!==0)throw Error('npm ci failed')}
  install(app);
  const acc=path.join(app,'account-server');fs.mkdirSync(acc);

@@ -1,3 +1,4 @@
+const {requestFetch}=require('./network');
 const http=require('http');
 const crypto=require('crypto');
 const fs=require('fs');
@@ -24,11 +25,11 @@ async function avatar(expected){
  const a=read();if(!a||a.url!==urlFor(expected))return null;
  try{
   if(a.url===LOCAL)await localReady();
-  const r=await fetch(a.url+'/api/me',{headers:{Authorization:'Bearer '+a.token},signal:AbortSignal.timeout(10000),redirect:'error'});
+  const r=await requestFetch(a.url+'/api/me',{headers:{Authorization:'Bearer '+a.token},signal:AbortSignal.timeout(10000),redirect:'error'});
   if(!r.ok)return null;
   const p=await r.json();if(!/^[a-f0-9]{64}$/.test(p.skinHash||''))return null;
   if(avatarCache?.hash===p.skinHash)return avatarCache.src;
-  const img=await fetch(a.url+'/textures/'+p.skinHash,{signal:AbortSignal.timeout(10000),redirect:'error'});
+  const img=await requestFetch(a.url+'/textures/'+p.skinHash,{signal:AbortSignal.timeout(10000),redirect:'error'});
   if(!img.ok)return null;
   let size=0;const chunks=[];for await(const chunk of img.body){size+=chunk.length;if(size>65536)return null;chunks.push(Buffer.from(chunk))}
   const b=Buffer.concat(chunks);if(b.length<33||!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||b.readUInt32BE(16)!==64||b.readUInt32BE(20)!==64)return null;
@@ -36,7 +37,7 @@ async function avatar(expected){
  }catch{return null}
 }
 async function localReady(){
- async function ready(){try{const r=await fetch(LOCAL+'/health',{signal:AbortSignal.timeout(1000)});return r.ok&&(await r.text()).includes('LarkeAccount')}catch{return false}}
+ async function ready(){try{const r=await requestFetch(LOCAL+'/health',{signal:AbortSignal.timeout(1000)});return r.ok&&(await r.text()).includes('LarkeAccount')}catch{return false}}
  if(await ready())return;
  if(!localProcess||localProcess.exitCode!==null){
    const env={...process.env,ELECTRON_RUN_AS_NODE:'1',PORT:'3210',HOST:'127.0.0.1',PUBLIC_URL:LOCAL,ACCOUNT_DATA_DIR:path.join(S.ROOT,'account')};
@@ -68,7 +69,7 @@ async function signIn(value){
    const auth=new URL(url+'/authorize');auth.search=new URLSearchParams({redirect_uri:cb,state,code_challenge:cc});
    await shell.openExternal(auth.href);
    const code=await codePromise;
-   const r=await fetch(url+'/api/desktop/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier}),signal:AbortSignal.timeout(20000)});
+   const r=await requestFetch(url+'/api/desktop/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier}),signal:AbortSignal.timeout(20000)});
    if(!r.ok)throw Error('Не удалось подтвердить вход');
    const a=await r.json();if(!a.token||!a.user?.username)throw Error('Некорректный ответ сервера');
    S.ensure(S.ROOT);fs.writeFileSync(file,safeStorage.encryptString(JSON.stringify({...a,url})));
@@ -77,29 +78,29 @@ async function signIn(value){
 }
 async function signOut(){
  const a=read();
- if(a){try{await fetch(a.url+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+a.token},signal:AbortSignal.timeout(5000)})}catch{}}
+ if(a){try{await requestFetch(a.url+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+a.token},signal:AbortSignal.timeout(5000)})}catch{}}
  try{fs.unlinkSync(file)}catch{}
  return account();
 }
 async function communityCall(endpoint,method='GET',data){
  const a=read();if(!a)throw Error('Войдите в LarkeAccount');
- const r=await fetch(a.url+endpoint,{method,headers:{Authorization:'Bearer '+a.token,...(data?{'Content-Type':'application/json'}:{})},
+ const r=await requestFetch(a.url+endpoint,{method,headers:{Authorization:'Bearer '+a.token,...(data?{'Content-Type':'application/json'}:{})},
    ...(data?{body:JSON.stringify(data)}:{}),signal:AbortSignal.timeout(12000),redirect:'error'});
  const result=await r.json();if(!r.ok)throw Error(result.error||'Сессия истекла. Войдите снова.');return result;
 }
 async function startGame(instance){
  const a=read();if(!a)throw Error('Войдите в LarkeAccount в настройках');
  if(a.url===LOCAL)await localReady();
- const r=await fetch(a.url+'/api/game/start',{method:'POST',headers:{Authorization:'Bearer '+a.token,'Content-Type':'application/json'},body:JSON.stringify({instance}),signal:AbortSignal.timeout(20000)});
+ const r=await requestFetch(a.url+'/api/game/start',{method:'POST',headers:{Authorization:'Bearer '+a.token,'Content-Type':'application/json'},body:JSON.stringify({instance}),signal:AbortSignal.timeout(20000)});
  if(!r.ok)throw Error('Сессия LarkeAccount истекла. Войдите снова.');
  const g=await r.json();if(!g.accessToken||!g.profile?.uuid||!g.profile?.name)throw Error('Некорректный игровой профиль');
  const current={url:a.url,token:g.accessToken};activeGame=current;
- current.timer=setInterval(()=>fetch(current.url+'/api/game/heartbeat',{method:'POST',headers:{Authorization:'Bearer '+current.token},signal:AbortSignal.timeout(10000)}).catch(()=>{}),30000);
+ current.timer=setInterval(()=>requestFetch(current.url+'/api/game/heartbeat',{method:'POST',headers:{Authorization:'Bearer '+current.token},signal:AbortSignal.timeout(10000)}).catch(()=>{}),30000);
  current.timer.unref();return {...g,url:a.url};
 }
 async function endGame(){
  const g=activeGame;if(!g)return;activeGame=null;clearInterval(g.timer);
- try{await fetch(g.url+'/api/game/end',{method:'POST',headers:{Authorization:'Bearer '+g.token},signal:AbortSignal.timeout(5000)})}catch{}
+ try{await requestFetch(g.url+'/api/game/end',{method:'POST',headers:{Authorization:'Bearer '+g.token},signal:AbortSignal.timeout(5000)})}catch{}
 }
 function stop(){if(localProcess)localProcess.kill()}
 module.exports={LOCAL,DEFAULT,urlFor,account,avatar,communityCall,site,signIn,signOut,startGame,endGame,stop};
