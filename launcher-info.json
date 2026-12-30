@@ -1,0 +1,25 @@
+{
+  "name": "LarkeLauncher",
+  "version": "0.2.0",
+  "platform": "Windows x64",
+  "game": "Minecraft Java",
+  "summary": "Лаунчер для создания сборок Minecraft Java, установки модов и игры с профилем LarkeAccount.",
+  "features": [
+    {
+      "title": "Сборки",
+      "text": "Создавайте отдельные профили Minecraft с Vanilla, Fabric, Quilt, Forge и NeoForge."
+    },
+    {
+      "title": "Моды",
+      "text": "Находите и устанавливайте совместимые моды из каталога Modrinth."
+    },
+    {
+      "title": "LarkeAccount",
+      "text": "Вход через сайт, игровой скин и учёт времени в игре."
+    },
+    {
+      "title": "Друзья",
+      "text": "Смотрите, кто в сети и в какой сборке играет."
+    }
+  ]
+}
