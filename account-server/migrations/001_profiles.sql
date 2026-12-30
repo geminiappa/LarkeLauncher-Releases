@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS profile_config (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS game_profiles (user_id TEXT PRIMARY KEY, uuid TEXT UNIQUE NOT NULL, name TEXT NOT NULL, name_key TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS textures (hash TEXT PRIMARY KEY, png TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS profile_skins (user_id TEXT PRIMARY KEY, hash TEXT NOT NULL, model TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS game_sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, client_token TEXT NOT NULL, started BIGINT NOT NULL, last_seen BIGINT NOT NULL, ended INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS game_sessions_user ON game_sessions(user_id);
+CREATE TABLE IF NOT EXISTS game_joins (server_id TEXT NOT NULL, name_key TEXT NOT NULL, user_id TEXT NOT NULL, expires BIGINT NOT NULL, PRIMARY KEY(server_id,name_key));

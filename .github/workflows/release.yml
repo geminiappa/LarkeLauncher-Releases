@@ -1,0 +1,39 @@
+name: Build Windows release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install build dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build portable
+        shell: pwsh
+        run: ./build-portable.ps1
+      - name: Archive
+        shell: pwsh
+        run: Compress-Archive -Path portable -DestinationPath LarkeLauncher-Windows-x64.zip -CompressionLevel Optimal
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $hash = (Get-FileHash LarkeLauncher-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          $notes = "Windows x64 portable. Extract the archive and run LarkeLauncher.exe. SHA-256: $hash"
+          gh release view v0.2.0
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v0.2.0 LarkeLauncher-Windows-x64.zip --title "LarkeLauncher 0.2.0" --notes $notes
+          } else {
+            gh release upload v0.2.0 LarkeLauncher-Windows-x64.zip --clobber
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            gh release edit v0.2.0 --draft=false --notes $notes
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

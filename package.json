@@ -1,0 +1,20 @@
+{
+  "name": "larkelauncher",
+  "version": "0.2.0",
+  "description": "LarkeLauncher — Minecraft Java launcher",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@xmcl/core": "2.13.0",
+    "@xmcl/file-transfer": "1.0.6",
+    "@xmcl/installer": "5.4.0",
+    "adm-zip": "^0.7.2"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "rcedit": "5.0.2"
+  }
+}
