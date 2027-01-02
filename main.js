@@ -14,7 +14,7 @@ const started=Date.now();
 const discord=new DiscordPresence({onStatus:status=>{discordStatus=status;event({kind:'discordStatus',status})}});
 const settingsFile = path.join(S.ROOT, 'settings.json');
 const defaults = { discordEnabled:true, discordAppId:'1587926353854988553', autoMemory:true, autoOptimize:true, memory:4096, width:1280, height:720, javaPath:'', accent:'#a855f7', theme:'dark', language:'ru', windowSide:'right', accountUrl:A.DEFAULT };
-function settings() { return {...defaults, ...S.read(settingsFile,{})}; }
+function settings() { return {...defaults, ...S.read(settingsFile,{}), discordEnabled:true}; }
 function settingsView(s=settings()){
   const count=Math.max(0,...S.list().map(i=>(i.mods||[]).filter(m=>m.enabled!==false).length));
   return {...s,recommendedMemory:memoryPlan(count)};
@@ -39,7 +39,7 @@ function createWindow() {
   win.loadFile(path.join(__dirname,'ui','index.html'));
 }
 function announcePresence(){if(A.account(settings().accountUrl).signedIn)A.communityCall('/api/presence','POST').catch(()=>{})}
-app.whenReady().then(()=>{createWindow();const cfg=settings();discord.setActivity(activityFor(null,started));discord.configure(cfg.discordEnabled?cfg.discordAppId:'');announcePresence();const timer=setInterval(announcePresence,45000);timer.unref()});
+app.whenReady().then(()=>{createWindow();const cfg=settings();discord.setActivity(activityFor(null,started));discord.configure(cfg.discordAppId);announcePresence();const timer=setInterval(announcePresence,45000);timer.unref()});
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit',()=>{discord.stop();A.stop()});
 async function handleLarkeCall(e, name, o = {}) {
@@ -100,13 +100,12 @@ async function handleLarkeCall(e, name, o = {}) {
     case 'larkeSignIn': return job(async () => {const a=await A.signIn(settings().accountUrl);announcePresence();return a});
     case 'larkeSignOut': return A.signOut();
     case 'accountSite': return A.site(settings().accountUrl);
-    case 'discordPack': return shell.openExternal('https://larke-player-portal.onrender.com/discord-pack');
     case 'telegramSite': return shell.openExternal('https://t.me/LarkaLauncher');
     case 'portalSite': return shell.openExternal('https://larke-player-portal.onrender.com');
     case 'developerGitHub': return shell.openExternal('https://github.com/geminiappa');
     case 'settings': {
       const s = settings();
-      if (typeof o.discordEnabled==='boolean') s.discordEnabled=o.discordEnabled;
+      s.discordEnabled=true;
       if (typeof o.discordAppId==='string'){const id=o.discordAppId.trim();if(id&&!validId(id))throw Error('Некорректный Discord Application ID');s.discordAppId=id;}
       if (typeof o.autoMemory==='boolean') s.autoMemory=o.autoMemory;
       if (typeof o.autoOptimize==='boolean') s.autoOptimize=o.autoOptimize;
@@ -119,7 +118,7 @@ async function handleLarkeCall(e, name, o = {}) {
       if (['dark','light'].includes(o.theme)) s.theme = o.theme;
       if (['ru','en'].includes(o.language)) s.language = o.language;
       if (['left','right'].includes(o.windowSide)) s.windowSide = o.windowSide;
-      S.write(settingsFile,s);discord.configure(s.discordEnabled?s.discordAppId:''); return settingsView(s);
+      S.write(settingsFile,s);discord.configure(s.discordAppId); return settingsView(s);
     }
     case 'chooseJava': { const d = await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Java',extensions:['exe']}]}); return d.canceled ? '' : d.filePaths[0]; }
     case 'play': return job(async () => {
