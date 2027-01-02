@@ -115,7 +115,7 @@ async function action(a,d,el){
 document.addEventListener('click',e=>{
  if(e.target.closest('#card-popover')||!e.target.closest('[data-action="instance-menu"],[data-action="task-menu"]'))closePopover();
  const w=e.target.closest('[data-window]');if(w){api(w.dataset.window);return}
- if(e.target.closest('[data-window-menu]')){run(()=>saveSettings({windowSide:state.settings.windowSide==='left'?'right':'left'}));return}
+ if(e.target.closest('[data-window-menu]')){document.body.classList.toggle('sidebar-open');return}
  const el=e.target.closest('[data-action]');if(el){e.preventDefault();run(()=>action(el.dataset.action,el.dataset,el));return}
  if(e.target.classList.contains('modal-back'))closeModal();
 });
