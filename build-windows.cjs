@@ -11,7 +11,7 @@ async function main(){
  const icon=R.Data.IconFile.from(fs.readFileSync('ui/icon.ico'));
  for(const group of groups)R.Resource.IconGroupEntry.replaceIconsForResource(res.entries,group.id,group.lang,icon.icons.map(x=>x.data));
  const vi=R.Resource.VersionInfo.fromEntries(res.entries)[0];
- if(vi){vi.setFileVersion(0,2,2,0);vi.setProductVersion(0,2,2,0);
+ if(vi){vi.setFileVersion(0,2,3,0);vi.setProductVersion(0,2,3,0);
   for(const lang of vi.getAvailableLanguages())vi.setStringValues(lang,{FileDescription:'LarkeLauncher',ProductName:'LarkeLauncher',CompanyName:'LarkeLauncher'});
   vi.outputToResourceEntries(res.entries)}
  res.outputResource(pe);fs.writeFileSync(exe,Buffer.from(pe.generate()));
