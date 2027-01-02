@@ -99,6 +99,7 @@ async function action(a,d,el){
  case 'settings-tab': state.settingsTab=d.value;return render();
  case 'accent': return saveSettings({accent:d.value});
  case 'choose-java': {const p=await api('chooseJava');if(p)document.querySelector('[name=javaPath]').value=p;return}
+ case 'choose-install-folder': {const p=await api('chooseInstallFolder');if(p)document.querySelector('[name=installDir]').value=p;return}
  case 'social-add': {
    const friend=d.key==='friends';
    modal(friend?'Друзья':'Список серверов','<form id="social-form" data-key="'+d.key+'"><div class="form-grid"><label class="field-label full">'+label(friend?'Никнейм':'Название')+'<input class="field" name="name" required maxlength="40"></label>'+
