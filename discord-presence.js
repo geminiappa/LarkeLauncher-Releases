@@ -69,10 +69,9 @@ class DiscordPresence{
  }
 }
 function activityFor(instance,started){
- return {type:0,details:instance?('Minecraft · '+String(instance)).slice(0,128):'LarkeLauncher',
-  state:instance?'Играет в сборку':'В лаунчере',timestamps:{start:Math.floor(started/1000)},
-  assets:{large_image:'https://larke-player-portal.onrender.com/discord/large.png',large_text:'LarkeLauncher',
-   small_image:'https://larke-player-portal.onrender.com/discord/avatar.png',small_text:'LarkeProd'},
-  buttons:[{label:'Портал Larke',url:'https://larke-player-portal.onrender.com'}]};
+ const game=!!instance;
+ return {type:0,details:game?('Minecraft · '+String(instance)).slice(0,128):'LarkeLauncher',
+  state:game?'Играет в сборку':'В лаунчере',
+  timestamps:{start:Math.floor(started/1000)}};
 }
 module.exports={DiscordPresence,validId,frame,activityFor,pipePaths};
