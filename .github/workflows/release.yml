@@ -26,9 +26,9 @@ jobs:
           set -e
           hash=$(sha256sum LarkeLauncher-Windows-x64.zip | cut -d ' ' -f 1)
           notes="Windows x64. Extract the archive and run LarkeLauncher.exe. Runtime files are unpacked automatically to LocalAppData. SHA-256: $hash"
-          if gh release view v0.2.2 >/dev/null 2>&1; then
-            gh release upload v0.2.2 LarkeLauncher-Windows-x64.zip --clobber
-            gh release edit v0.2.2 --draft=false --notes "$notes"
+          if gh release view v0.2.3 >/dev/null 2>&1; then
+            gh release upload v0.2.3 LarkeLauncher-Windows-x64.zip --clobber
+            gh release edit v0.2.3 --draft=false --notes "$notes"
           else
-            gh release create v0.2.2 LarkeLauncher-Windows-x64.zip --title "LarkeLauncher 0.2.2" --notes "$notes"
+            gh release create v0.2.3 LarkeLauncher-Windows-x64.zip --title "LarkeLauncher 0.2.3" --notes "$notes"
           fi
