@@ -7,6 +7,9 @@ const A = require('./larke-account');
 const {memoryPlan}=require('./optimization');
 const {DiscordPresence,validId,activityFor}=require('./discord-presence');
 const tasks = new Map();
+const APP_VERSION = require('./package.json').version;
+const UPDATE_MANIFEST = 'https://raw.githubusercontent.com/geminiappa/LarkeLauncher-Releases/main/package.json';
+const UPDATE_ARCHIVE = 'https://larke-single-downloads.onrender.com/LarkeLauncher-Windows-x64.zip';
 app.setName('LarkeLauncher');
 app.setPath('userData', S.ensure(path.join(S.ROOT,'electron')));
 let win, busy = false, running = false, discordStatus='disconnected';
@@ -38,13 +41,30 @@ function createWindow() {
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.loadFile(path.join(__dirname,'ui','index.html'));
 }
+function versionParts(v){return String(v||'0').split('.').map(x=>Number(x)||0)}
+function newerVersion(remote,local){const a=versionParts(remote),b=versionParts(local);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false}
+async function checkForUpdate(){
+ const remote=await S.json(UPDATE_MANIFEST);
+ return {current:APP_VERSION,version:remote.version,available:newerVersion(remote.version,APP_VERSION),url:UPDATE_ARCHIVE};
+}
+async function installUpdate(){
+ if(process.platform!=='win32')throw Error('Автоматическое обновление доступно в Windows');
+ const zip=path.join(S.ROOT,'updates','LarkeLauncher-Windows-x64.zip');
+ event({kind:'updateProgress',message:'Скачивание обновления',percent:0});
+ await S.download(UPDATE_ARCHIVE,zip);
+ const child=require('child_process').spawn(process.execPath,[path.join(__dirname,'updater.cjs'),zip,app.getAppPath(),String(process.pid)],{detached:true,stdio:'ignore',windowsHide:true});
+ child.unref();setTimeout(()=>app.quit(),300);
+ return true;
+}
 function announcePresence(){if(A.account(settings().accountUrl).signedIn)A.communityCall('/api/presence','POST').catch(()=>{})}
-app.whenReady().then(()=>{createWindow();const cfg=settings();discord.setActivity(activityFor(null,started));discord.configure(cfg.discordAppId);announcePresence();const timer=setInterval(announcePresence,45000);timer.unref()});
+app.whenReady().then(()=>{createWindow();const cfg=settings();discord.setActivity(activityFor(null,started));discord.configure(cfg.discordAppId);announcePresence();const timer=setInterval(announcePresence,45000);timer.unref();setTimeout(async()=>{try{const u=await checkForUpdate();if(u.available){event({kind:'updateAvailable',...u});await installUpdate()}}catch{}},6000)});
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit',()=>{discord.stop();A.stop()});
 async function handleLarkeCall(e, name, o = {}) {
   if (e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame) throw Error('Forbidden');
   switch (name) {
+    case 'checkUpdate': return checkForUpdate();
+    case 'installUpdate': return installUpdate();
     case 'bootstrap': { const bs=settings(); const la=A.account(bs.accountUrl); return {instances:S.list(), settings:settingsView(bs), account:{}, larkeAccount:la.signedIn?{...la,avatar:await A.avatar(bs.accountUrl)}:la, running, discordStatus}; }
     case 'minimize': win.minimize(); return;
     case 'maximize': win.isMaximized() ? win.unmaximize() : win.maximize(); return;
