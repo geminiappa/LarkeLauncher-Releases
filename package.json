@@ -1,6 +1,6 @@
 {
   "name": "larkelauncher",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "LarkeLauncher — Minecraft Java launcher",
   "main": "main.js",
   "scripts": {
