@@ -29,10 +29,13 @@ async function avatar(expected){
   if(!r.ok)return null;
   const p=await r.json();if(!/^[a-f0-9]{64}$/.test(p.skinHash||''))return null;
   if(avatarCache?.hash===p.skinHash)return avatarCache.src;
-  const img=await requestFetch(a.url+'/textures/'+p.skinHash,{signal:AbortSignal.timeout(10000),redirect:'error'});
-  if(!img.ok)return null;
-  let size=0;const chunks=[];for await(const chunk of img.body){size+=chunk.length;if(size>65536)return null;chunks.push(Buffer.from(chunk))}
-  const b=Buffer.concat(chunks);if(b.length<33||!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||b.readUInt32BE(16)!==64||b.readUInt32BE(20)!==64)return null;
+  let img;
+  for(let attempt=0;attempt<2;attempt++){
+   try{img=await requestFetch(a.url+'/textures/'+p.skinHash+'?launcher='+Date.now(),{signal:AbortSignal.timeout(10000),redirect:'error'});if(img.ok)break}catch{}
+  }
+  if(!img?.ok)return null;
+  const b=Buffer.from(await img.arrayBuffer());
+  if(b.length<33||b.length>65536||!b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))||b.readUInt32BE(16)!==64||b.readUInt32BE(20)!==64)return null;
   const src='data:image/png;base64,'+b.toString('base64');avatarCache={hash:p.skinHash,src};return src;
  }catch{return null}
 }
