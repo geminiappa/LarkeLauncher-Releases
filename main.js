@@ -52,7 +52,7 @@ async function installUpdate(){
  const zip=path.join(S.ROOT,'updates','LarkeLauncher-Windows-x64.zip');
  event({kind:'updateProgress',message:'Скачивание обновления',percent:0});
  await S.download(UPDATE_ARCHIVE,zip);
- const child=require('child_process').spawn(process.execPath,[path.join(__dirname,'updater.cjs'),zip,app.getAppPath(),String(process.pid),process.execPath],{detached:true,stdio:'ignore',windowsHide:true});
+ const child=require('child_process').spawn(process.execPath,[path.join(__dirname,'updater.cjs'),zip,String(process.pid)],{detached:true,stdio:'ignore',windowsHide:true,env:{...process.env,ELECTRON_RUN_AS_NODE:'1'}});
  child.unref();setTimeout(()=>app.quit(),300);
  return true;
 }
@@ -65,7 +65,7 @@ async function handleLarkeCall(e, name, o = {}) {
   switch (name) {
     case 'checkUpdate': return checkForUpdate();
     case 'installUpdate': return installUpdate();
-    case 'bootstrap': { const bs=settings(); const la=A.account(bs.accountUrl); return {instances:S.list(), settings:settingsView(bs), account:{}, larkeAccount:la.signedIn?{...la,avatar:await A.avatar(bs.accountUrl)}:la, running, discordStatus}; }
+    case 'bootstrap': { const bs=settings(); const la=A.account(bs.accountUrl); return {instances:S.list(), settings:settingsView(bs), account:{}, larkeAccount:la.signedIn?{...la,avatar:await A.avatar(bs.accountUrl),verified:await A.verified(bs.accountUrl)}:la, running, discordStatus}; }
     case 'minimize': win.minimize(); return;
     case 'maximize': win.isMaximized() ? win.unmaximize() : win.maximize(); return;
     case 'close': win.close(); return;
@@ -123,7 +123,7 @@ async function handleLarkeCall(e, name, o = {}) {
     case 'accountAvatar': return A.avatar(settings().accountUrl);
     case 'social': return A.communityCall('/api/social');
     case 'friendAction': return A.communityCall('/api/friends','POST',{kind:o.kind,name:o.name});
-    case 'larkeSignIn': return job(async () => {const a=await A.signIn(settings().accountUrl);announcePresence();return a});
+    case 'larkeSignIn': return job(async () => {const url=settings().accountUrl,a=await A.signIn(url);announcePresence();return {...a,avatar:await A.avatar(url),verified:await A.verified(url)}});
     case 'larkeSignOut': return A.signOut();
     case 'accountSite': return A.site(settings().accountUrl);
     case 'telegramSite': return shell.openExternal('https://t.me/LarkaLauncher');
