@@ -52,7 +52,7 @@ async function installUpdate(){
  const zip=path.join(S.ROOT,'updates','LarkeLauncher-Windows-x64.zip');
  event({kind:'updateProgress',message:'Скачивание обновления',percent:0});
  await S.download(UPDATE_ARCHIVE,zip);
- const child=require('child_process').spawn(process.execPath,[path.join(__dirname,'updater.cjs'),zip,app.getAppPath(),String(process.pid)],{detached:true,stdio:'ignore',windowsHide:true});
+ const child=require('child_process').spawn(process.execPath,[path.join(__dirname,'updater.cjs'),zip,app.getAppPath(),String(process.pid),process.execPath],{detached:true,stdio:'ignore',windowsHide:true});
  child.unref();setTimeout(()=>app.quit(),300);
  return true;
 }
