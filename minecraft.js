@@ -14,6 +14,13 @@ async function manifest() {
   if (!cachedManifest) cachedManifest = await S.json('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json');
   return cachedManifest;
 }
+async function retryNetwork(fn, attempts=2){
+ let last;
+ for(let n=0;n<attempts;n++){
+  try{return await fn()}catch(e){last=e;if(n+1<attempts)await new Promise(r=>setTimeout(r,700))}
+ }
+ throw last;
+}
 async function resolveLoader(version, loader, requested) {
   if (loader === 'vanilla') return '';
   if (requested) {
@@ -21,15 +28,15 @@ async function resolveLoader(version, loader, requested) {
     return requested;
   }
   if (loader === 'fabric') {
-    const a = await S.json('https://meta.fabricmc.net/v2/versions/loader/' + encodeURIComponent(version));
+    const a = await retryNetwork(()=>S.json('https://meta.fabricmc.net/v2/versions/loader/' + encodeURIComponent(version)));
     return (a.find(x => x.loader.stable) || a[0])?.loader.version || fail();
   }
   if (loader === 'quilt') {
-    const a = await S.json('https://meta.quiltmc.org/v3/versions/loader/' + encodeURIComponent(version));
+    const a = await retryNetwork(()=>S.json('https://meta.quiltmc.org/v3/versions/loader/' + encodeURIComponent(version)));
     return (a.find(x => !x.loader.version.includes('beta')) || a[0])?.loader.version || fail();
   }
   const url = loader === 'forge' ? 'https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml' : 'https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml';
-  const xml = await (await S.request(url)).text();
+  const xml = await (await retryNetwork(()=>S.request(url))).text();
   const all = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(x => x[1]);
   const prefix = loader === 'forge' ? version + '-' : version.replace(/^1\./, '') + '.';
   const candidates = all.filter(x => x.startsWith(prefix) && !/beta|alpha|rc/i.test(x));
