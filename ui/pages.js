@@ -69,23 +69,10 @@ function modRows(i,mods){
  if(!mods.length)return empty('puzzle','Нет модов','Установите мод из Modrinth или добавьте .jar.',btn('add-mod','Добавить мод','plus','primary','data-id="'+i.id+'"'));
  return '<div class="stack">'+mods.map(m=>'<div class="mod-row">'+modIcon(m.icon)+'<div class="grow"><strong>'+esc(m.name)+'</strong><div class="small">'+esc(m.filename)+'</div></div><button class="switch '+(m.enabled?'on':'')+'" data-action="toggle-mod" data-id="'+i.id+'" data-file="'+esc(m.filename)+'" title="On / Off"></button>'+ib('remove-mod','trash','Удалить','data-id="'+i.id+'" data-file="'+esc(m.filename)+'"')+'</div>').join('')+'</div>';
 }
-function aboutSocials(){
- const links=[['portal-site','globe','Портал игроков'],['developer-github','github','GitHub'],['telegram-site','telegram','Telegram']];
- return '<div class="about-socials">'+links.map(([action,ic,title])=>'<button class="about-social" data-action="'+action+'" title="'+esc(t(title))+'" aria-label="'+esc(t(title))+'">'+icon(ic)+'</button>').join('')+'</div>';
-}
-function developerCard(){
- return '<div class="about-developer"><img class="developer-picture" src="developer-avatar.png" alt=""><div><strong>ЯПИКС</strong><span>Client / GUI / Design / Backend</span></div><button class="about-social" data-action="developer-github" title="GitHub" aria-label="GitHub">'+icon('github')+'</button></div>';
-}
-function developerSections(){
- return '<section class="about-section"><h3>'+label('По вопросам сотрудничества')+'</h3><div class="about-line">'+developerCard()+aboutSocials()+'</div></section>'+
- '<section class="about-section"><h3>'+label('Разработчики')+'</h3><div class="about-line">'+developerCard()+'</div></section>';
-}
-function aboutPage(){
- return '<div class="about-page"><div class="about-heading"><div><img src="site-mark.svg" alt=""><strong>LarkeLauncher</strong></div><span>'+label('Версия')+' <b>0.2.0</b></span></div>'+
- developerSections()+'<div class="about-legal"><p>© LarkaProd, 2026. '+label('Все права защищены.')+'</p>'+
- '<p>'+label('Программа защищена законодательством об авторском праве. Условия использования и распространения определяются правообладателем.')+'</p>'+
- '<p>'+label('LarkeLauncher — независимый проект. Не связан с Mojang Studios или Microsoft.')+'</p></div></div>';
-}
+function aboutSocials(){ return '<div class="about-socials"><button class="about-social" data-action="portal-site" title="'+esc(t('Портал игроков'))+'" aria-label="'+esc(t('Портал игроков'))+'">'+icon('globe')+'</button></div>'; }
+function developerCard(name,role,avatar,detail){ return '<article class="about-developer"><img class="developer-picture" src="'+avatar+'" alt="'+esc(name)+'"><div class="developer-copy"><strong>'+esc(name)+'</strong><span>'+esc(role)+'</span><small>'+esc(detail)+'</small></div></article>'; }
+function developerSections(){ return '<section class="about-section"><div class="about-section-heading"><div><span class="eyebrow">'+label('КОМАНДА')+'</span><h2>'+label('Разработчики')+'</h2></div><span class="about-count">2</span></div><div class="developer-grid">'+developerCard('Фазикед','Главный разработчик','fazieked-avatar.jpg','Код, архитектура и игровые системы.')+developerCard('yapp1k','Веб-дизайнер','yapp1k-avatar.jpg','Интерфейс, визуальный стиль и веб-портал.')+'</div></section>'; }
+function aboutPage(){ return '<div class="about-page"><div class="about-heading"><div><img src="site-mark.svg" alt=""><div><strong>LarkeLauncher</strong><span>'+label('О проекте')+'</span></div></div><span>'+label('Версия')+' <b>0.2.0</b></span></div><section class="about-intro"><span class="eyebrow">'+label('LARKE LAUNCHER')+'</span><h1>'+label('Твой Minecraft. Твои правила.')+'</h1><p>'+label('LarkeLauncher объединяет сборки, моды, профиль игрока и друзей в одном спокойном игровом пространстве.')+'</p></section>'+developerSections()+'<section class="about-section about-facts"><h3>'+label('Что внутри')+'</h3><div class="about-fact-grid"><div><strong>Сборки</strong><span>Vanilla, Fabric, Quilt, Forge и NeoForge</span></div><div><strong>Моды</strong><span>Каталог Modrinth и удобная установка</span></div><div><strong>LarkeAccount</strong><span>Профиль, скин и время игры</span></div></div></section><div class="about-legal"><p>© LarkaProd, 2026. '+label('Все права защищены.')+'</p><p>'+label('LarkeLauncher — независимый проект. Не связан с Mojang Studios или Microsoft.')+'</p></div></div>'; }
 function settingsPage(){
  const s=state.settings, tab=state.settingsTab;
  let body='';
