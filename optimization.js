@@ -18,7 +18,7 @@ function optionsFor(version,memory,modCount){
   graphics:'fast',
   renderDistance:low?6:8,
   renderClouds:'false',
-  particles:'decreased',
+  particles:1,
   enableVsync:'false',
   maxFps:120,
   entityDistanceScaling:low?0.65:0.75,
