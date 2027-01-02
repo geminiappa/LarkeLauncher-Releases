@@ -39,6 +39,15 @@ async function avatar(expected){
   const src='data:image/png;base64,'+b.toString('base64');avatarCache={hash:p.skinHash,src};return src;
  }catch{return null}
 }
+async function verified(expected){
+ const a=read();if(!a||a.url!==urlFor(expected))return false;
+ try{
+  if(a.url===LOCAL)await localReady();
+  const r=await requestFetch(a.url+'/api/me',{headers:{Authorization:'Bearer '+a.token},signal:AbortSignal.timeout(10000),redirect:'error'});
+  if(!r.ok)return false;
+  const p=await r.json();return p.verified===true;
+ }catch{return false}
+}
 async function localReady(){
  async function ready(){try{const r=await requestFetch(LOCAL+'/health',{signal:AbortSignal.timeout(1000)});return r.ok&&(await r.text()).includes('LarkeAccount')}catch{return false}}
  if(await ready())return;
@@ -107,4 +116,4 @@ async function endGame(){
  try{await requestFetch(g.url+'/api/game/end',{method:'POST',headers:{Authorization:'Bearer '+g.token},signal:AbortSignal.timeout(5000)})}catch{}
 }
 function stop(){if(localProcess)localProcess.kill()}
-module.exports={LOCAL,DEFAULT,urlFor,account,avatar,communityCall,site,signIn,signOut,startGame,endGame,stop};
+module.exports={LOCAL,DEFAULT,urlFor,account,avatar,verified,communityCall,site,signIn,signOut,startGame,endGame,stop};
