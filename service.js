@@ -129,6 +129,9 @@ async function installMod(id, project, report) {
     planned.push(v);
   }
   await visit(project);
+  // AppleSkin exposes its Mod Menu settings through Cloth Config.
+  // Modrinth marks it optional, but without it Mod Menu logs a broken integration.
+  if(project === 'EsAfCjCV' && i.loader === 'fabric') await visit('9s6osm5g');
   const added = [];
   let completed=0;
   for (const v of planned) {
