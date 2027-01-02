@@ -21,11 +21,20 @@ function setRoot(next){
  if(typeof next!=='string'||!path.isAbsolute(next))throw Error('Выберите абсолютный путь к папке данных');
  const target=path.resolve(next), old=path.resolve(ROOT);
  if(target===old)return ROOT;
- if(target.startsWith(old+path.sep)||old.startsWith(target+path.sep))throw Error('Папка данных не может быть внутри текущей папки');
+ if(target.startsWith(old+path.sep)||old.startsWith(target+path.sep))throw Error('Выберите отдельную папку, не вложенную в текущую');
  ensure(target);
- if(fs.existsSync(old)&&!fs.existsSync(path.join(target,'instances')))fs.cpSync(old,target,{recursive:true});
+ if(fs.existsSync(old)){
+  for(const name of ['instances','minecraft','java','cache']){
+   const from=path.join(old,name),to=path.join(target,name);
+   if(fs.existsSync(from)&&!fs.existsSync(to))fs.cpSync(from,to,{recursive:true});
+  }
+  const oldSettings=path.join(old,'settings.json'),newSettings=path.join(target,'settings.json');
+  if(fs.existsSync(oldSettings)&&!fs.existsSync(newSettings))fs.copyFileSync(oldSettings,newSettings);
+ }
  ROOT=target;SHARED=path.join(ROOT,'minecraft');INSTANCES=path.join(ROOT,'instances');
- ensure(path.dirname(LOCATION_FILE));fs.writeFileSync(LOCATION_FILE,JSON.stringify({root:ROOT},null,2));
+ const record=JSON.stringify({root:ROOT},null,2),locationDir=path.dirname(LOCATION_FILE);
+ ensure(locationDir);
+ const temp=LOCATION_FILE+'.tmp';fs.writeFileSync(temp,record,'utf8');fs.renameSync(temp,LOCATION_FILE);
  return ROOT;
 }
 const API = 'https://api.modrinth.com/v2';
