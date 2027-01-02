@@ -72,7 +72,7 @@ async function signIn(value){
    const r=await requestFetch(url+'/api/desktop/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier}),signal:AbortSignal.timeout(20000)});
    if(!r.ok)throw Error('Не удалось подтвердить вход');
    const a=await r.json();if(!a.token||!a.user?.username)throw Error('Некорректный ответ сервера');
-   S.ensure(S.ROOT);fs.writeFileSync(file,safeStorage.encryptString(JSON.stringify({...a,url})));
+   S.ensure(S.ROOT);avatarCache=null;fs.writeFileSync(file,safeStorage.encryptString(JSON.stringify({...a,url})));
    return account();
  }finally{clearTimeout(timer);server.close()}
 }
@@ -80,6 +80,7 @@ async function signOut(){
  const a=read();
  if(a){try{await requestFetch(a.url+'/api/logout',{method:'POST',headers:{Authorization:'Bearer '+a.token},signal:AbortSignal.timeout(5000)})}catch{}}
  try{fs.unlinkSync(file)}catch{}
+ avatarCache=null;
  return account();
 }
 async function communityCall(endpoint,method='GET',data){
