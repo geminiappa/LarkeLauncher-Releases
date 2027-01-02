@@ -5,9 +5,29 @@ const crypto = require('crypto');
 const Zip = require('adm-zip');
 const {metadata:modMetadata}=require('./mod-metadata');
 const BASE = path.basename(__dirname) === 'app' && path.basename(path.dirname(__dirname)) === 'resources' ? path.dirname(path.dirname(__dirname)) : __dirname;
-const ROOT = process.env.LARKE_DATA_DIR || path.join(BASE, 'data');
-const SHARED = path.join(ROOT, 'minecraft');
-const INSTANCES = path.join(ROOT, 'instances');
+const DEFAULT_ROOT = process.env.LARKE_DATA_DIR || path.join(BASE, 'data');
+const LOCATION_FILE = path.join(process.env.LOCALAPPDATA || process.env.APPDATA || BASE, 'LarkeLauncher', 'install-location.json');
+function loadRoot(){
+ try{
+  const value=JSON.parse(fs.readFileSync(LOCATION_FILE,'utf8')).root;
+  if(typeof value==='string'&&path.isAbsolute(value))return path.resolve(value);
+ }catch{}
+ return DEFAULT_ROOT;
+}
+let ROOT = loadRoot();
+let SHARED = path.join(ROOT, 'minecraft');
+let INSTANCES = path.join(ROOT, 'instances');
+function setRoot(next){
+ if(typeof next!=='string'||!path.isAbsolute(next))throw Error('Выберите абсолютный путь к папке данных');
+ const target=path.resolve(next), old=path.resolve(ROOT);
+ if(target===old)return ROOT;
+ if(target.startsWith(old+path.sep)||old.startsWith(target+path.sep))throw Error('Папка данных не может быть внутри текущей папки');
+ ensure(target);
+ if(fs.existsSync(old)&&!fs.existsSync(path.join(target,'instances')))fs.cpSync(old,target,{recursive:true});
+ ROOT=target;SHARED=path.join(ROOT,'minecraft');INSTANCES=path.join(ROOT,'instances');
+ ensure(path.dirname(LOCATION_FILE));fs.writeFileSync(LOCATION_FILE,JSON.stringify({root:ROOT},null,2));
+ return ROOT;
+}
 const API = 'https://api.modrinth.com/v2';
 const headers = { 'User-Agent': 'LarkeLauncher/0.1.0 (desktop Minecraft launcher)' };
 function ensure(p) { fs.mkdirSync(p, { recursive: true }); return p; }
@@ -220,4 +240,4 @@ function exportPack(id, dest) {
   }
   walk(base,''); zip.writeZip(dest);
 }
-module.exports = { ROOT, SHARED, ensure, read, write, safe, request, json, download, instanceDir, get, save, list, create, game, clone, remove, search, versions, installMod, toggleMod, removeMod, scanMods, unpackPack, installPack, exportPack };
+module.exports = { get ROOT(){return ROOT}, get SHARED(){return SHARED}, get INSTANCES(){return INSTANCES}, DEFAULT_ROOT, LOCATION_FILE, setRoot, ensure, read, write, safe, request, json, download, instanceDir, get, save, list, create, game, clone, remove, search, versions, installMod, toggleMod, removeMod, scanMods, unpackPack, installPack, exportPack };
