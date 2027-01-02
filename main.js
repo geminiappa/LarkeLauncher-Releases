@@ -12,9 +12,9 @@ app.setPath('userData', S.ensure(path.join(S.ROOT,'electron')));
 let win, busy = false, running = false, discordStatus='disconnected';
 const started=Date.now();
 const discord=new DiscordPresence({onStatus:status=>{discordStatus=status;event({kind:'discordStatus',status})}});
-const settingsFile = path.join(S.ROOT, 'settings.json');
+const settingsFile = () => path.join(S.ROOT, 'settings.json');
 const defaults = { discordEnabled:true, discordAppId:'1587926353854988553', autoMemory:true, autoOptimize:true, memory:4096, width:1280, height:720, javaPath:'', accent:'#a855f7', theme:'dark', language:'ru', windowSide:'right', accountUrl:A.DEFAULT };
-function settings() { return {...defaults, ...S.read(settingsFile,{}), discordEnabled:true}; }
+function settings() { return {...defaults, ...S.read(settingsFile(),{}), installDir:S.ROOT, discordEnabled:true}; }
 function settingsView(s=settings()){
   const count=Math.max(0,...S.list().map(i=>(i.mods||[]).filter(m=>m.enabled!==false).length));
   return {...s,recommendedMemory:memoryPlan(count)};
@@ -45,7 +45,7 @@ app.on('before-quit',()=>{discord.stop();A.stop()});
 async function handleLarkeCall(e, name, o = {}) {
   if (e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame) throw Error('Forbidden');
   switch (name) {
-    case 'bootstrap': return {instances:S.list(), settings:settingsView(), account:{}, larkeAccount:A.account(settings().accountUrl), running, discordStatus};
+    case 'bootstrap': { const bs=settings(); const la=A.account(bs.accountUrl); return {instances:S.list(), settings:settingsView(bs), account:{}, larkeAccount:la.signedIn?{...la,avatar:await A.avatar(bs.accountUrl)}:la, running, discordStatus}; }
     case 'minimize': win.minimize(); return;
     case 'maximize': win.isMaximized() ? win.unmaximize() : win.maximize(); return;
     case 'close': win.close(); return;
@@ -104,6 +104,7 @@ async function handleLarkeCall(e, name, o = {}) {
     case 'portalSite': return shell.openExternal('https://larke-player-portal.onrender.com');
     case 'developerGitHub': return shell.openExternal('https://github.com/geminiappa');
     case 'settings': {
+      if (typeof o.installDir==='string' && o.installDir.trim()) S.setRoot(o.installDir.trim());
       const s = settings();
       s.discordEnabled=true;
       if (typeof o.discordAppId==='string'){const id=o.discordAppId.trim();if(id&&!validId(id))throw Error('Некорректный Discord Application ID');s.discordAppId=id;}
@@ -118,9 +119,10 @@ async function handleLarkeCall(e, name, o = {}) {
       if (['dark','light'].includes(o.theme)) s.theme = o.theme;
       if (['ru','en'].includes(o.language)) s.language = o.language;
       if (['left','right'].includes(o.windowSide)) s.windowSide = o.windowSide;
-      S.write(settingsFile,s);discord.configure(s.discordAppId); return settingsView(s);
+      S.write(settingsFile(),s);discord.configure(s.discordAppId); return settingsView(s);
     }
     case 'chooseJava': { const d = await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'Java',extensions:['exe']}]}); return d.canceled ? '' : d.filePaths[0]; }
+    case 'chooseInstallFolder': { const d=await dialog.showOpenDialog(win,{properties:['openDirectory','createDirectory']}); return d.canceled?'':d.filePaths[0]; }
     case 'play': return job(async () => {
       if (running) throw Error('Minecraft уже запущен');
       if (o.server && !/^[a-zA-Z0-9._-]+(:[0-9]{1,5})?$/.test(o.server)) throw Error('Некорректный адрес');
