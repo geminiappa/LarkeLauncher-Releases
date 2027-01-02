@@ -53,7 +53,13 @@ async function handleLarkeCall(e, name, o = {}) {
     case 'search': return S.search(o);
     case 'versions': { const m = await M.manifest(); return m.versions.filter(v => o.snapshots || v.type === 'release').map(v => ({id:v.id,type:v.type})); }
     case 'create': return job(async () => {
-      if (o.loader && o.loader !== 'vanilla') o.loaderVersion = await M.resolveLoader(o.version, o.loader, o.loaderVersion);
+      if (o.loader && o.loader !== 'vanilla' && !o.loaderVersion) {
+        try{o.loaderVersion = await M.resolveLoader(o.version, o.loader, o.loaderVersion)}
+        catch(e){
+          if(!/подключ|fetch failed|network|сервер/i.test(e?.message||''))throw e;
+          o.loaderVersion='';
+        }
+      }
       return S.create(o);
     });
     case 'clone': return job(() => S.clone(o.id));
